@@ -45,7 +45,7 @@ label.check{display:flex;align-items:center;gap:10px}.check input{width:24px;min
 <main id="main"></main>
 <button id="add">+ Termin eintragen</button>
 <dialog id="dlg"><form id="f">
-<h2 id="head"></h2>
+<h2 id="head" tabindex="-1" autofocus style="outline:none"></h2>
 <label>Was hat sie?<input name="title" required maxlength="60" autocomplete="off" placeholder="z. B. Arbeit"></label>
 <label>Art<select name="icon"><option value="💼">💼 Arbeit</option><option value="🎓">🎓 Schule / ÜK</option><option value="🏋️">🏋️ Sport</option><option value="👯">👯 Freunde</option><option value="❤️">❤️ Date</option><option value="🩺">🩺 Arzt</option><option value="📌">📌 Sonstiges</option></select></label>
 <b>Tage</b><div id="days"></div>
@@ -57,7 +57,10 @@ label.check{display:flex;align-items:center;gap:10px}.check input{width:24px;min
 </form></dialog>
 <script>
 const D=['Mo','Di','Mi','Do','Fr','Sa','So'],$=id=>document.getElementById(id),f=$('f').elements;
-let items=[];try{const s=JSON.parse(localStorage.getItem('woche'));if(Array.isArray(s))items=s}catch(e){}
+const work=(day,from,to)=>({title:'Arbeit',icon:'💼',day,from,to,fix:true,week:'2026-12-7'});
+let items=[work(0,'07:15','15:15'),work(1,'08:15','17:45'),work(2,'08:30','18:15'),work(3,'08:30','17:20'),work(4,'08:30','15:00'),
+{title:'ÜK Zürich',icon:'🎓',day:2,from:'08:30',to:'17:00',fix:false,week:'2026-12-7'}];
+try{const s=JSON.parse(localStorage.getItem('woche'));if(Array.isArray(s))items=s}catch(e){}
 const todayIndex=()=>(new Date().getDay()+6)%7;
 let offset=0,sel=todayIndex(),overview=false,editing=null,picked=new Set();
 const monday=()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-todayIndex()+offset*7);return d};
@@ -98,7 +101,7 @@ function open(x){
  editing=x;$('f').reset();picked=new Set([x?x.day:sel]);
  if(x){f.title.value=x.title;f.icon.value=x.icon||'📌';f.from.value=x.from||'';f.to.value=x.to||'';f.fix.checked=x.fix}
  $('head').textContent=x?'Termin bearbeiten':'Neuer Termin';
- $('del').hidden=!x;drawDays();$('dlg').showModal()}
+ $('del').hidden=!x;drawDays();$('dlg').showModal();$('head').focus()}
 $('f').onsubmit=e=>{
  e.preventDefault();
  const title=f.title.value.trim();
